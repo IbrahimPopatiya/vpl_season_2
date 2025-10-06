@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Family Members List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f6f7f9;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #2c3e50; }
+    input, select, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover { background: #0056b3; }
+    .columns {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+    .col {
+      background: white;
+      width: 30%;
+      min-width: 200px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 10px;
+      margin: 10px;
+    }
+    h2 { color: #333; }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      background: #f0f0f0;
+      margin: 5px 0;
+      padding: 6px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>👨‍👩‍👧 Add Your Name</h1>
+
+  <div>
+    <input id="name" placeholder="Enter your name">
+    <select id="category">
+      <option value="young">Young</option>
+      <option value="kids">Kids</option>
+      <option value="elders">Elders</option>
+    </select>
+    <button onclick="addName()">Add</button>
+  </div>
+
+  <div class="columns">
+    <div class="col">
+      <h2>Young</h2>
+      <ul id="youngList"></ul>
+    </div>
+    <div class="col">
+      <h2>Kids</h2>
+      <ul id="kidsList"></ul>
+    </div>
+    <div class="col">
+      <h2>Elders</h2>
+      <ul id="eldersList"></ul>
+    </div>
+  </div>
+
+  <script>
+    async function loadData() {
+      const res = await fetch('/get_data');
+      const data = await res.json();
+      renderLists(data);
+    }
+
+    async function addName() {
+      const name = document.getElementById('name').value.trim();
+      const category = document.getElementById('category').value;
+
+      if (!name) {
+        alert('Please enter your name');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('category', category);
+
+      const res = await fetch('/add', { method: 'POST', body: formData });
+      const data = await res.json();
+      document.getElementById('name').value = '';
+      renderLists(data);
+    }
+
+    function renderLists(data) {
+      for (const group in data) {
+        const ul = document.getElementById(group + 'List');
+        ul.innerHTML = '';
+        data[group].forEach(name => {
+          const li = document.createElement('li');
+          li.textContent = name;
+          ul.appendChild(li);
+        });
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 5000); // auto refresh every 5s
+  </script>
+</body>
+</html>
